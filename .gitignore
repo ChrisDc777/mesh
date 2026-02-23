@@ -1,0 +1,7 @@
+# Mesh - Personal Knowledge RAG
+.env
+*.db
+__pycache__/
+*.pyc
+.venv/
+dist/

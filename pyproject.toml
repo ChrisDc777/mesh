@@ -1,0 +1,24 @@
+[project]
+name = "mesh"
+version = "0.1.0"
+description = "Personal knowledge RAG system"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "sqlite-vec>=0.1.6",
+    "google-generativeai>=0.8.0",
+    "ollama>=0.4.0",
+    "groq>=0.15.0",
+    "PyGithub>=2.5.0",
+    "python-frontmatter>=1.1.0",
+    "markdown-it-py>=3.0.0",
+    "tiktoken>=0.8.0",
+    "typer[all]>=0.15.0",
+    "httpx>=0.28.0",
+]
+
+[project.scripts]
+sync = "src.sync:app"
