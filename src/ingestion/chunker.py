@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import tiktoken
 
-from src.adapters.sources import Chunk
+from adapters.sources import Chunk
 
 _enc = tiktoken.get_encoding("cl100k_base")
 

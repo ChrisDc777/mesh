@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ollama as ollama_sdk
 
-from src.adapters.llm import LLMProvider
+from adapters.llm import LLMProvider
 
 
 class OllamaLLMProvider(LLMProvider):

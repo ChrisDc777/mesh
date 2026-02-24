@@ -13,7 +13,7 @@ from typing import Any, Literal
 
 import sqlite_vec
 
-from src.adapters.db import VectorDB
+from adapters.db import VectorDB
 
 
 def _serialize_f32(vector: list[float]) -> bytes:

@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.config import get_embedding_provider, get_settings, get_vector_db, get_llm_provider
+from config import get_embedding_provider, get_settings, get_vector_db, get_llm_provider
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
@@ -65,6 +65,6 @@ app.add_middleware(
 )
 
 # Register routes (import after app creation to avoid circular import)
-from src.api.routes import router  # noqa: E402
+from api.routes import router  # noqa: E402
 
 app.include_router(router)

@@ -7,10 +7,10 @@ from typing import Any, Literal
 
 import tiktoken
 
-from src.adapters.db import VectorDB
-from src.adapters.embeddings import EmbeddingProvider
-from src.adapters.llm import LLMProvider
-from src.query.models import QueryResult, SourceRef
+from adapters.db import VectorDB
+from adapters.embeddings import EmbeddingProvider
+from adapters.llm import LLMProvider
+from query.models import QueryResult, SourceRef
 
 logger = logging.getLogger(__name__)
 

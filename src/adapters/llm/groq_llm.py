@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from groq import Groq
 
-from src.adapters.llm import LLMProvider
+from adapters.llm import LLMProvider
 
 
 class GroqLLMProvider(LLMProvider):

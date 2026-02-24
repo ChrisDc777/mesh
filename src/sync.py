@@ -7,13 +7,13 @@ from typing import Literal
 
 import typer
 
-from src.config import (
+from config import (
     get_data_sources,
     get_embedding_provider,
     get_settings,
     get_vector_db,
 )
-from src.ingestion.pipeline import ingest
+from ingestion.pipeline import ingest
 
 logging.basicConfig(
     level=logging.INFO,

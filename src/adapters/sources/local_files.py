@@ -9,7 +9,7 @@ from typing import Literal
 import frontmatter
 from markdown_it import MarkdownIt
 
-from src.adapters.sources import Chunk, DataSource
+from adapters.sources import Chunk, DataSource
 
 
 class LocalFilesSource(DataSource):

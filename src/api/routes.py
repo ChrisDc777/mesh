@@ -7,8 +7,8 @@ from typing import Literal
 from fastapi import APIRouter, Header, Request
 from pydantic import BaseModel
 
-from src.query.handler import query as run_query
-from src.query.models import QueryResult
+from query.handler import query as run_query
+from query.models import QueryResult
 
 router = APIRouter()
 

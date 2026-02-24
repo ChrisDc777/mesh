@@ -6,10 +6,10 @@ import hashlib
 import logging
 from datetime import datetime, timezone
 
-from src.adapters.db import VectorDB
-from src.adapters.embeddings import EmbeddingProvider
-from src.adapters.sources import Chunk, DataSource
-from src.ingestion.chunker import enforce_chunk_limit
+from adapters.db import VectorDB
+from adapters.embeddings import EmbeddingProvider
+from adapters.sources import Chunk, DataSource
+from ingestion.chunker import enforce_chunk_limit
 
 logger = logging.getLogger(__name__)
 

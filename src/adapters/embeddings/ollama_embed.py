@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ollama as ollama_sdk
 
-from src.adapters.embeddings import EmbeddingProvider
+from adapters.embeddings import EmbeddingProvider
 
 
 class OllamaEmbeddingProvider(EmbeddingProvider):

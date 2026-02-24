@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import os
+from pathlib import Path
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+ROOT_DIR = Path(__file__).resolve().parent.parent
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=os.path.join(ROOT_DIR, ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -56,7 +60,7 @@ def get_settings() -> Settings:
 
 def get_vector_db(settings: Settings | None = None):
     """Instantiate the configured VectorDB adapter."""
-    from src.adapters.db.sqlite_vec import SQLiteVecDB
+    from adapters.db.sqlite_vec import SQLiteVecDB
 
     s = settings or get_settings()
     return SQLiteVecDB(db_path=s.DB_PATH)
@@ -67,14 +71,14 @@ def get_embedding_provider(settings: Settings | None = None):
     s = settings or get_settings()
 
     if s.EMBEDDING_PROVIDER == "ollama":
-        from src.adapters.embeddings.ollama_embed import OllamaEmbeddingProvider
+        from adapters.embeddings.ollama_embed import OllamaEmbeddingProvider
 
         return OllamaEmbeddingProvider(
             base_url=s.OLLAMA_BASE_URL,
             model=s.OLLAMA_EMBED_MODEL,
         )
 
-    from src.adapters.embeddings.gemini import GeminiEmbeddingProvider
+    from adapters.embeddings.gemini import GeminiEmbeddingProvider
 
     return GeminiEmbeddingProvider(api_key=s.GEMINI_API_KEY)
 
@@ -84,14 +88,14 @@ def get_llm_provider(settings: Settings | None = None):
     s = settings or get_settings()
 
     if s.LLM_PROVIDER == "ollama":
-        from src.adapters.llm.ollama_llm import OllamaLLMProvider
+        from adapters.llm.ollama_llm import OllamaLLMProvider
 
         return OllamaLLMProvider(
             base_url=s.OLLAMA_BASE_URL,
             model=s.OLLAMA_LLM_MODEL,
         )
 
-    from src.adapters.llm.groq_llm import GroqLLMProvider
+    from adapters.llm.groq_llm import GroqLLMProvider
 
     return GroqLLMProvider(api_key=s.GROQ_API_KEY)
 
@@ -102,7 +106,7 @@ def get_data_sources(settings: Settings | None = None):
     sources: dict = {}
 
     if s.GITHUB_TOKEN:
-        from src.adapters.sources.github_source import GitHubSource
+        from adapters.sources.github_source import GitHubSource
 
         sources["github"] = GitHubSource(
             token=s.GITHUB_TOKEN,
@@ -110,7 +114,7 @@ def get_data_sources(settings: Settings | None = None):
             private_repos=s.GITHUB_PRIVATE_REPOS,
         )
 
-    from src.adapters.sources.local_files import LocalFilesSource
+    from adapters.sources.local_files import LocalFilesSource
 
     sources["local"] = LocalFilesSource(
         directory=s.LOCAL_FILES_DIR,

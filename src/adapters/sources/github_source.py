@@ -5,7 +5,7 @@ from __future__ import annotations
 from github import Github
 from markdown_it import MarkdownIt
 
-from src.adapters.sources import Chunk, DataSource
+from adapters.sources import Chunk, DataSource
 
 
 class GitHubSource(DataSource):

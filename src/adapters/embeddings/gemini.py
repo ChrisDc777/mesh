@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import google.generativeai as genai
 
-from src.adapters.embeddings import EmbeddingProvider
+from adapters.embeddings import EmbeddingProvider
 
 
 class GeminiEmbeddingProvider(EmbeddingProvider):
