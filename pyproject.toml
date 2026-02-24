@@ -21,4 +21,4 @@ dependencies = [
 ]
 
 [project.scripts]
-sync = "src.sync:app"
+sync = "sync:app"
