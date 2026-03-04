@@ -12,6 +12,8 @@ class SourceRef(BaseModel):
     source_id: str
     visibility: Literal["public", "private"]
     updated_at: str
+    section: str | None = None
+    source_url: str | None = None
 
 
 class QueryResult(BaseModel):

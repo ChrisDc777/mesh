@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from pathlib import Path
 from typing import Literal
@@ -9,6 +10,7 @@ from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+logger = logging.getLogger(__name__)
 
 
 class Settings(BaseSettings):
@@ -35,10 +37,20 @@ class Settings(BaseSettings):
     OLLAMA_EMBED_MODEL: str = "nomic-embed-text"
     OLLAMA_LLM_MODEL: str = "llama3.2"
 
-    # Data sources
+    # Data sources — GitHub
     GITHUB_USERNAME: str = ""
     GITHUB_PRIVATE_REPOS: str = ""
+
+    # Data sources — Local files
     LOCAL_FILES_DIR: str = "./data"
+
+    # Data sources — Notion
+    NOTION_API_KEY: str = ""
+    NOTION_ROOT_PAGE_ID: str = ""
+
+    # Data sources — LinkedIn
+    LINKEDIN_PDF_PATH: str = ""
+    LINKEDIN_VISIBILITY: Literal["public", "private"] = "public"
 
     # Database
     DB_PATH: str = "./mesh.db"
@@ -105,6 +117,7 @@ def get_data_sources(settings: Settings | None = None):
     s = settings or get_settings()
     sources: dict = {}
 
+    # GitHub
     if s.GITHUB_TOKEN:
         from adapters.sources.github_source import GitHubSource
 
@@ -113,12 +126,35 @@ def get_data_sources(settings: Settings | None = None):
             username=s.GITHUB_USERNAME,
             private_repos=s.GITHUB_PRIVATE_REPOS,
         )
+    else:
+        logger.warning("GITHUB_TOKEN not set — skipping GitHub source")
 
+    # Local files
     from adapters.sources.local_files import LocalFilesSource
 
     sources["local"] = LocalFilesSource(
         directory=s.LOCAL_FILES_DIR,
         default_visibility=s.DEFAULT_VISIBILITY,
+    )
+
+    # Notion
+    if s.NOTION_API_KEY:
+        from adapters.sources.notion_source import NotionSource
+
+        sources["notion"] = NotionSource(
+            api_key=s.NOTION_API_KEY,
+            root_page_id=s.NOTION_ROOT_PAGE_ID or None,
+            default_visibility=s.DEFAULT_VISIBILITY,
+        )
+    else:
+        logger.warning("NOTION_API_KEY not set — skipping Notion source")
+
+    # LinkedIn
+    from adapters.sources.linkedin_source import LinkedInSource
+
+    sources["linkedin"] = LinkedInSource(
+        pdf_path=s.LINKEDIN_PDF_PATH,
+        visibility=s.LINKEDIN_VISIBILITY,
     )
 
     return sources

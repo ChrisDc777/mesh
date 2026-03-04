@@ -252,3 +252,58 @@ class SQLiteVecDB(VectorDB):
             meta = json.loads(row["metadata"])
             result[row["source_id"]] = meta.get("content_hash", "")
         return result
+
+    def delete_by_source_id(self, source: str, source_id: str) -> int:
+        conn = self._get_conn()
+        with self._lock:
+            ids = conn.execute(
+                "SELECT id FROM chunks WHERE source = ? AND source_id = ?",
+                (source, source_id),
+            ).fetchall()
+            if not ids:
+                return 0
+            chunk_ids = [r["id"] for r in ids]
+            placeholders = ",".join("?" for _ in chunk_ids)
+            conn.execute(
+                f"DELETE FROM vec_chunks WHERE id IN ({placeholders})",
+                chunk_ids,
+            )
+            conn.execute(
+                "DELETE FROM chunks WHERE source = ? AND source_id = ?",
+                (source, source_id),
+            )
+            conn.commit()
+        return len(chunk_ids)
+
+    def delete_by_source(self, source: str) -> int:
+        conn = self._get_conn()
+        with self._lock:
+            ids = conn.execute(
+                "SELECT id FROM chunks WHERE source = ?",
+                (source,),
+            ).fetchall()
+            if not ids:
+                return 0
+            chunk_ids = [r["id"] for r in ids]
+            placeholders = ",".join("?" for _ in chunk_ids)
+            conn.execute(
+                f"DELETE FROM vec_chunks WHERE id IN ({placeholders})",
+                chunk_ids,
+            )
+            conn.execute(
+                "DELETE FROM chunks WHERE source = ?",
+                (source,),
+            )
+            conn.commit()
+        return len(chunk_ids)
+
+    def get_chunk_ids_for_source(self, source: str) -> dict[str, set[str]]:
+        conn = self._get_conn()
+        rows = conn.execute(
+            "SELECT id, source_id FROM chunks WHERE source = ?",
+            (source,),
+        ).fetchall()
+        result: dict[str, set[str]] = {}
+        for row in rows:
+            result.setdefault(row["source_id"], set()).add(row["id"])
+        return result
