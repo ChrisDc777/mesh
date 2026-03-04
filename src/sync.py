@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Literal
+import sys
 
 import typer
 
@@ -28,7 +28,7 @@ app = typer.Typer(help="Mesh ingestion CLI")
 def sync(
     source: str = typer.Option(
         "all",
-        help="Which source to ingest: github, local, or all",
+        help="Which source to ingest: github, local, notion, linkedin, or all",
     ),
 ) -> None:
     """Ingest data from configured sources into the vector DB."""
@@ -64,16 +64,29 @@ def sync(
     # Filter to requested source(s)
     if source != "all":
         if source not in all_sources:
-            logger.error("Unknown source '%s'. Available: %s", source, list(all_sources.keys()))
+            logger.error(
+                "Unknown source '%s'. Available: %s",
+                source,
+                list(all_sources.keys()),
+            )
             raise typer.Exit(code=1)
         targets = {source: all_sources[source]}
     else:
         targets = all_sources
 
-    # Run ingestion
+    # Run ingestion — each source independent, one failing doesn't abort others
+    successes = 0
+    failures = 0
+
     for name, data_source in targets.items():
         logger.info("=== Ingesting source: %s ===", name)
         try:
+            # LinkedIn always wipes before re-ingesting
+            if name == "linkedin":
+                deleted = db.delete_by_source("linkedin")
+                if deleted:
+                    logger.info("[linkedin] Wiped %d existing chunks for full re-index", deleted)
+
             result = ingest(
                 source=data_source,
                 embedding_provider=embedding_provider,
@@ -81,16 +94,23 @@ def sync(
                 max_chunk_tokens=settings.MAX_CHUNK_TOKENS,
             )
             logger.info(
-                "[%s] added=%d  updated=%d  skipped=%d",
+                "[%s] added=%d  updated=%d  skipped=%d  deleted=%d",
                 name,
                 result["added"],
                 result["updated"],
                 result["skipped"],
+                result.get("deleted", 0),
             )
+            successes += 1
         except Exception:
             logger.exception("Failed to ingest source '%s'", name)
+            failures += 1
 
-    logger.info("=== Ingestion complete ===")
+    logger.info("=== Ingestion complete (success=%d, failed=%d) ===", successes, failures)
+
+    # Exit non-zero only if ALL sources failed
+    if successes == 0 and failures > 0:
+        raise typer.Exit(code=1)
 
 
 if __name__ == "__main__":

@@ -18,6 +18,9 @@ dependencies = [
     "tiktoken>=0.8.0",
     "typer[all]>=0.15.0",
     "httpx>=0.28.0",
+    "semchunk>=2.2.0",
+    "notion-client>=2.2.0",
+    "pypdf>=5.0.0",
 ]
 
 [project.scripts]

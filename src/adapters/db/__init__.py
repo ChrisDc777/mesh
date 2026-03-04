@@ -52,3 +52,26 @@ class VectorDB(ABC):
 
         Used by the ingestion layer to decide add / update / skip.
         """
+
+    @abstractmethod
+    def delete_by_source_id(self, source: str, source_id: str) -> int:
+        """Delete all chunks matching *source* + *source_id*.
+
+        Also removes corresponding entries from the vector index.
+        Returns the number of chunks deleted.
+        """
+
+    @abstractmethod
+    def delete_by_source(self, source: str) -> int:
+        """Delete ALL chunks from *source*.
+
+        Also removes corresponding entries from the vector index.
+        Returns the number of chunks deleted.
+        """
+
+    @abstractmethod
+    def get_chunk_ids_for_source(self, source: str) -> dict[str, set[str]]:
+        """Return {source_id: {chunk_id, ...}} for all chunks from *source*.
+
+        Used by the ingestion layer for stale chunk detection.
+        """

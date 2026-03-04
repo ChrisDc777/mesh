@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 from github import Github
-from markdown_it import MarkdownIt
 
 from adapters.sources import Chunk, DataSource
 
 
 class GitHubSource(DataSource):
-    """Pull repos + READMEs from a GitHub account."""
+    """Pull repos + READMEs from a GitHub account.
+
+    Returns raw content — the ingestion layer handles all chunking.
+    """
 
     def __init__(
         self,
@@ -36,6 +38,7 @@ class GitHubSource(DataSource):
             visibility = (
                 "private" if repo.name in self._private_set else "public"
             )
+            source_url = f"https://github.com/{self._username}/{repo.name}"
 
             # Repo metadata chunk
             topics = repo.get_topics() if not repo.private else []
@@ -53,58 +56,31 @@ class GitHubSource(DataSource):
                     source="github",
                     source_id=f"{repo.name}::meta",
                     visibility=visibility,
-                    metadata={"type": "repo_meta"},
+                    metadata={
+                        "type": "repo_meta",
+                        "source_url": source_url,
+                    },
                 )
             )
 
-            # README chunks — split by heading sections
+            # README — return whole content, chunker handles splitting
             try:
                 readme = repo.get_readme()
                 content = readme.decoded_content.decode("utf-8", errors="replace")
-                sections = self._split_by_headings(content)
-                for idx, section in enumerate(sections):
-                    if not section.strip():
-                        continue
+                if content.strip():
                     chunks.append(
                         Chunk(
-                            content=section,
+                            content=content,
                             source="github",
-                            source_id=f"{repo.name}::readme::{idx}",
+                            source_id=f"{repo.name}::readme",
                             visibility=visibility,
-                            metadata={"type": "readme_section"},
+                            metadata={
+                                "type": "readme",
+                                "source_url": source_url,
+                            },
                         )
                     )
             except Exception:
-                # No README — that's fine
                 pass
 
         return chunks
-
-    @staticmethod
-    def _split_by_headings(md_text: str) -> list[str]:
-        """Split markdown text into sections by headings using markdown-it-py."""
-        md = MarkdownIt()
-        tokens = md.parse(md_text)
-
-        sections: list[str] = []
-        lines = md_text.split("\n")
-        cut_points: list[int] = []
-
-        for token in tokens:
-            if token.type == "heading_open" and token.map is not None:
-                cut_points.append(token.map[0])
-
-        if not cut_points:
-            return [md_text]
-
-        # Add 0 at start if first heading isn't at line 0
-        if cut_points[0] != 0:
-            cut_points.insert(0, 0)
-
-        for i, start in enumerate(cut_points):
-            end = cut_points[i + 1] if i + 1 < len(cut_points) else len(lines)
-            section = "\n".join(lines[start:end]).strip()
-            if section:
-                sections.append(section)
-
-        return sections

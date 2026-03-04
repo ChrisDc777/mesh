@@ -87,6 +87,8 @@ def query(
             source_id=c["source_id"],
             visibility=c["visibility"],
             updated_at=c["updated_at"],
+            section=c.get("metadata", {}).get("section"),
+            source_url=c.get("metadata", {}).get("source_url"),
         )
         for c in context_chunks
     ]
